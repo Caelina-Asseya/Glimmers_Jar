@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glimmers jar</title>
+  <!-- Google Fonts for the three Heading Styles + Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-page: #0f0d11;
+      --bg-card: #18161a;
+      --bg-surface: #121014;
+      --accent: #b86f86;
+      --accent-rgb: 184, 111, 134;
+      --text-main: #f4eff3;
+      --text-muted: #9b939a;
+      --text-subtle: #787078;
+      --font-heading: 'Cormorant Garamond', Georgia, serif;
+      --heading-style: italic;
+      --heading-weight: 600;
+      --heading-size: 1.55rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      background-image: radial-gradient(
+        circle at 50% 18%,
+        rgba(var(--accent-rgb), 0.08) 0%,
+        transparent 55%
+      );
+      transition: background-image 0.4s ease;
+    }
+
+    .widget-card {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--bg-card);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+      border-radius: 24px;
+      padding: 1.75rem 2rem;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        max-width 0.3s ease;
+    }
+
+    .widget-card.settings-open {
+      max-width: 580px;
+    }
+
+    .heading-font {
+      font-family: var(--font-heading);
+      font-style: var(--heading-style);
+      font-weight: var(--heading-weight);
+      color: var(--accent);
+      transition: color 0.3s ease;
+    }
+
+    .title-heading {
+      font-size: var(--heading-size);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .section-heading {
+      font-size: calc(var(--heading-size) * 0.85);
+      line-height: 1.2;
+    }
+
+    /* Top-right circle toggle button */
+    .toggle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 1.8px solid #d7cfd5;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      padding: 0;
+    }
+
+    .toggle-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+    }
+
+    .toggle-btn .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .toggle-btn:active .dot {
+      transform: scale(0.8);
+    }
+
+    /* Pill inputs & buttons */
+    .pill-input {
+      background-color: var(--bg-surface);
+      border: 1px solid rgba(var(--accent-rgb), 0.22);
+      color: var(--text-main);
+      border-radius: 9999px;
+      padding: 0.8rem 1.25rem;
+      font-size: 0.95rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pill-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .pill-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 0.8rem 1.65rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.2s ease, transform 0.15s ease, background-color 0.3s ease;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.09);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      border-radius: 9999px;
+      padding: 0.72rem 1.45rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.3s ease;
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(var(--accent-rgb), 0.12);
+      border-color: var(--accent);
+    }
+
+    /* Swatches */
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      padding: 2px;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch-btn.active {
+      border-color: #f4eff3;
+    }
+
+    .swatch-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: block;
+    }
+
+    /* Option Pills */
+    .option-pill {
+      padding: 0.45rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid rgba(var(--accent-rgb), 0.26);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .option-pill:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: var(--text-main);
+    }
+
+    .option-pill.active {
+      background-color: rgba(var(--accent-rgb), 0.22);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      color: #f7f2f5;
+      font-weight: 600;
+    }
+
+    /* Jar & Glimmers Animation */
+    .jar-container {
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    .jar-container:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes dropInJar {
+      0% {
+        transform: translateY(-55px) scale(0.5);
+        opacity: 0;
+      }
+      65% {
+        transform: translateY(3px) scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.92;
+      }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-1.5px);
+      }
+    }
+
+    .glimmer-dot {
+      animation: dropInJar 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .view-panel {
+      animation: fadeSlideIn 0.28s ease forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Scrollbar for glimmers list */
+    .glimmers-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .glimmers-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .glimmers-scroll::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-rgb), 0.3);
+      border-radius: 9999px;
+    }
+
+    @media (max-width: 520px) {
+      .widget-card {
+        padding: 1.4rem 1.25rem;
+      }
+      .main-body {
+        flex-direction: column;
+        text-align: center;
+      }
+      .input-row {
+        flex-direction: column;
+      }
+      .btn-accent.drop-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="widgetCard" class="widget-card">
+    <!-- Header Row -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-2.5">
+        <!-- Outline Heart Icon -->
+        <svg
+          class="w-5 h-5 flex-shrink-0 transition-colors duration-300"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--accent)"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 20.5s-7.5-4.7-9.5-9.2C1 7.8 3.1 4.5 6.8 4.5c2 0 3.6 1 5.2 2.9 1.6-1.9 3.2-2.9 5.2-2.9 3.7 0 5.8 3.3 4.3 6.8-2 4.5-9.5 9.2-9.5 9.2z"/>
+        </svg>
+        <h1 id="headerTitle" class="heading-font title-heading">Glimmers jar</h1>
+      </div>
+
+      <!-- Circular Settings Toggle Button -->
+      <button
+        id="settingsToggleBtn"
+        class="toggle-btn"
+        type="button"
+        title="Customize widget"
+        aria-label="Toggle settings"
+      >
+        <span class="dot"></span>
+      </button>
+    </header>
+
+    <!-- MAIN VIEW -->
+    <section id="mainView" class="view-panel">
+      <div class="main-body flex items-center gap-7 sm:gap-9 mb-7 px-1">
+        <!-- Glass Jar SVG -->
+        <div
+          id="jarContainer"
+          class="jar-container flex-shrink-0"
+          role="button"
+          tabindex="0"
+          title="Click to view your glimmers"
+          aria-label="View saved glimmers"
+        >
+          <svg
+            id="jarSvg"
+            width="92"
+            height="122"
+            viewBox="0 0 92 122"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Lid Top Handle -->
+            <path
+              d="M34 14C34 10.6863 39.3726 8 46 8C52.6274 8 58 10.6863 58 14"
+              stroke="var(--accent)"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <!-- Lid Base -->
+            <rect
+              x="25"
+              y="14"
+              width="42"
+              height="13"
+              rx="6"
+              fill="rgba(var(--accent-rgb), 0.28)"
+              stroke="var(--accent)"
+              stroke-width="2.5"
+            />
+            <!-- Jar Body -->
+            <rect
+              x="12"
+              y="27"
+              width="68"
+              height="84"
+              rx="14"
+              fill="rgba(255, 255, 255, 0.025)"
+              stroke="var(--accent)"
+              stroke-width="2.6"
+            />
+            <!-- Subtle Reflection Line -->
+            <rect
+              x="20"
+              y="40"
+              width="4.5"
+              height="36"
+              rx="2.25"
+              fill="rgba(var(--accent-rgb), 0.34)"
+            />
+            <!-- Group where glowing glimmers are dropped -->
+            <g id="glimmersLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Description -->
+        <div class="flex-1">
+          <p class="text-[0.98rem] leading-relaxed text-[#a8a0a7]">
+            Glimmers are tiny good moments. A warm coffee, a kind text, golden light.
+          </p>
+          <button
+            id="toggleListBtn"
+            type="button"
+            class="mt-2.5 text-xs font-medium transition-colors duration-200 hidden"
+            style="color: var(--accent);"
+          >
+            <span id="glimmerCountText">0 glimmers inside</span> &middot; <span id="listActionLabel">View</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Row -->
+      <form id="glimmerForm" class="input-row flex items-center gap-3">
+        <input
+          id="glimmerInput"
+          type="text"
+          class="pill-input"
+          placeholder="One small good thing from today..."
+          maxlength="160"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-accent drop-btn">Drop in</button>
+      </form>
+
+      <!-- Collapsible Glimmers List -->
+      <div
+        id="glimmersListPanel"
+        class="hidden mt-5 pt-4 border-t border-white/10"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs uppercase tracking-wider text-[#8a8289] font-medium">
+            Inside your jar
+          </span>
+          <button
+            id="closeListBtn"
+            type="button"
+            class="text-xs text-[#8a8289] hover:text-white transition-colors"
+          >
+            Hide
+          </button>
+        </div>
+        <ul
+          id="glimmersList"
+          class="glimmers-scroll space-y-2 max-h-48 overflow-y-auto pr-1"
+        ></ul>
+      </div>
+    </section>
+
+    <!-- SETTINGS / CUSTOMIZE VIEW -->
+    <section id="settingsView" class="view-panel hidden">
+      <!-- Section 1: Make it yours -->
+      <div class="mb-6">
+        <h2 class="heading-font section-heading mb-4">Make it yours</h2>
+
+        <div class="space-y-4">
+          <div>
+            <label
+              for="settingTitle"
+              class="block text-xs font-medium text-[#9b939a] mb-1.5 ml-1"
+            >
+              Title
+            </label>
+            <input
+              id="settingTitle"
+              type="text"
+              class="pill-input"
+              maxlength="40"
+              value="Glimmers jar"
+            />
+          </div>
+
+          <div>
+            <label
+              for="settingPlaceholder"
+              class="block text-xs font-medium text-[#9b939a] mb-1.5 ml-1"
+            >
+              Hint text in the box
+            </label>
+            <input
+              id="settingPlaceholder"
+              type="text"
+              class="pill-input"
+              maxlength="80"
+              value="One small good thing from today..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Look -->
+      <div class="mb-7">
+        <h2 class="heading-font section-heading mb-1">Look</h2>
+        <p class="text-xs text-[#8d858c] mb-4">
+          Changes every widget on this page.
+        </p>
+
+        <!-- Color Swatches -->
+        <div class="mb-5">
+          <span class="block text-xs font-medium text-[#9b939a] mb-2.5">
+            Color
+          </span>
+          <div id="swatchRow" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Heading Style -->
+        <div class="mb-5">
+          <span class="block text-xs font-medium text-[#9b939a] mb-2.5">
+            Heading style
+          </span>
+          <div id="headingStyleRow" class="flex flex-wrap items-center gap-2">
+            <button type="button" class="option-pill" data-style="elegant">
+              Elegant
+            </button>
+            <button type="button" class="option-pill" data-style="rounded">
+              Rounded
+            </button>
+            <button type="button" class="option-pill" data-style="clean">
+              Clean
+            </button>
+          </div>
+        </div>
+
+        <!-- Clock Format -->
+        <div>
+          <span class="block text-xs font-medium text-[#9b939a] mb-2.5">
+            Clock
+          </span>
+          <div id="clockRow" class="flex flex-wrap items-center gap-2">
+            <button type="button" class="option-pill" data-clock="12">
+              12 hour
+            </button>
+            <button type="button" class="option-pill" data-clock="24">
+              24 hour
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2.5">
+          <button id="saveSettingsBtn" type="button" class="btn-accent">
+            Save
+          </button>
+          <button id="cancelSettingsBtn" type="button" class="btn-outline">
+            Cancel
+          </button>
+        </div>
+
+        <button
+          id="startFreshBtn"
+          type="button"
+          class="text-xs font-medium text-[#8d858c] hover:text-[#d7cfd5] transition-colors cursor-pointer"
+        >
+          Start fresh
+        </button>
+      </div>
+    </section>
+
+    <!-- Subtle inline toast for feedback (no alert/confirm) -->
+    <div
+      id="toastBanner"
+      class="hidden mt-4 text-center text-xs py-2 px-3 rounded-full"
+      style="background-color: rgba(var(--accent-rgb), 0.14); color: var(--text-main);"
+    ></div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        settings: 'glimmers_jar_settings_v1',
+        glimmers: 'glimmers_jar_items_v1',
+      };
+
+      // Exact 9-color palette matching the screenshot
+      const COLOR_SWATCHES = [
+        { name: 'Muted Rose', hex: '#b86f86', rgb: '184, 111, 134' },
+        { name: 'Dusty Berry', hex: '#945262', rgb: '148, 82, 98' },
+        { name: 'Plum', hex: '#7d475e', rgb: '125, 71, 94' },
+        { name: 'Muted Lavender', hex: '#7c6ca6', rgb: '124, 108, 166' },
+        { name: 'Terracotta', hex: '#b27051', rgb: '178, 112, 81' },
+        { name: 'Olive Gold', hex: '#a89038', rgb: '168, 144, 56' },
+        { name: 'Sage Green', hex: '#6a8a70', rgb: '106, 138, 112' },
+        { name: 'Slate Blue', hex: '#6586b0', rgb: '101, 134, 176' },
+        { name: 'Warm Taupe', hex: '#846a5d', rgb: '132, 106, 93' },
+      ];
+
+      const HEADING_STYLES = {
+        elegant: {
+          font: "'Cormorant Garamond', Georgia, serif",
+          style: 'italic',
+          weight: '600',
+          size: '1.6rem',
+        },
+        rounded: {
+          font: "'Quicksand', sans-serif",
+          style: 'normal',
+          weight: '700',
+          size: '1.35rem',
+        },
+        clean: {
+          font: "'Inter', system-ui, sans-serif",
+          style: 'normal',
+          weight: '600',
+          size: '1.28rem',
+        },
+      };
+
+      const DEFAULT_SETTINGS = {
+        title: 'Glimmers jar',
+        placeholder: 'One small good thing from today...',
+        color: '#b86f86',
+        headingStyle: 'elegant',
+        clock: '12',
+      };
+
+      // State
+      let savedSettings = loadSettings();
+      let draftSettings = { ...savedSettings };
+      let glimmers = loadGlimmers();
+      let isSettingsOpen = false;
+      let isListOpen = false;
+      let resetConfirmArmed = false;
+      let resetTimer = null;
+
+      // DOM Elements
+      const widgetCard = document.getElementById('widgetCard');
+      const headerTitle = document.getElementById('headerTitle');
+      const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+      const mainView = document.getElementById('mainView');
+      const settingsView = document.getElementById('settingsView');
+
+      const jarContainer = document.getElementById('jarContainer');
+      const glimmersLayer = document.getElementById('glimmersLayer');
+      const glimmerForm = document.getElementById('glimmerForm');
+      const glimmerInput = document.getElementById('glimmerInput');
+      const toggleListBtn = document.getElementById('toggleListBtn');
+      const glimmerCountText = document.getElementById('glimmerCountText');
+      const listActionLabel = document.getElementById('listActionLabel');
+      const glimmersListPanel = document.getElementById('glimmersListPanel');
+      const glimmersList = document.getElementById('glimmersList');
+      const closeListBtn = document.getElementById('closeListBtn');
+
+      const settingTitle = document.getElementById('settingTitle');
+      const settingPlaceholder = document.getElementById('settingPlaceholder');
+      const swatchRow = document.getElementById('swatchRow');
+      const headingStyleRow = document.getElementById('headingStyleRow');
+      const clockRow = document.getElementById('clockRow');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+      const startFreshBtn = document.getElementById('startFreshBtn');
+      const toastBanner = document.getElementById('toastBanner');
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.settings);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        } catch {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function persistSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(savedSettings));
+        } catch {}
+      }
+
+      function loadGlimmers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.glimmers);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistGlimmers() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.glimmers, JSON.stringify(glimmers));
+        } catch {}
+      }
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 2400);
+      }
+
+      function applyTheme(settingsObj) {
+        const root = document.documentElement;
+        const swatch =
+          COLOR_SWATCHES.find((s) => s.hex === settingsObj.color) ||
+          COLOR_SWATCHES[0];
+        const heading =
+          HEADING_STYLES[settingsObj.headingStyle] || HEADING_STYLES.elegant;
+
+        root.style.setProperty('--accent', swatch.hex);
+        root.style.setProperty('--accent-rgb', swatch.rgb);
+        root.style.setProperty('--font-heading', heading.font);
+        root.style.setProperty('--heading-style', heading.style);
+        root.style.setProperty('--heading-weight', heading.weight);
+        root.style.setProperty('--heading-size', heading.size);
+
+        headerTitle.textContent = settingsObj.title || DEFAULT_SETTINGS.title;
+        glimmerInput.placeholder =
+          settingsObj.placeholder || DEFAULT_SETTINGS.placeholder;
+      }
+
+      function formatTime(isoString, clockMode) {
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '';
+        const options = {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: clockMode !== '24',
+        };
+        const timeStr = d.toLocaleTimeString([], options);
+        const dateStr = d.toLocaleDateString([], {
+          month: 'short',
+          day: 'numeric',
+        });
+        return `${dateStr} · ${timeStr}`;
+      }
+
+      function renderSwatches() {
+        swatchRow.innerHTML = '';
+        COLOR_SWATCHES.forEach((swatch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'swatch-btn' + (draftSettings.color === swatch.hex ? ' active' : '');
+          btn.title = swatch.name;
+          btn.setAttribute('aria-label', swatch.name);
+          btn.innerHTML = `<span class="swatch-inner" style="background-color: ${swatch.hex};"></span>`;
+          btn.addEventListener('click', () => {
+            draftSettings.color = swatch.hex;
+            renderSwatches();
+            applyTheme(draftSettings);
+          });
+          swatchRow.appendChild(btn);
+        });
+      }
+
+      function renderOptionPills() {
+        headingStyleRow.querySelectorAll('.option-pill').forEach((btn) => {
+          btn.classList.toggle(
+            'active',
+            btn.dataset.style === draftSettings.headingStyle
+          );
+        });
+        clockRow.querySelectorAll('.option-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.clock === draftSettings.clock);
+        });
+      }
+
+      function renderJarGlimmers(animateLatest = false) {
+        glimmersLayer.innerHTML = '';
+        const maxDots = 28;
+        const visible = glimmers.slice(-maxDots);
+
+        visible.forEach((item, idx) => {
+          // Arrange dots softly at the bottom of the jar
+          const row = Math.floor(idx / 6);
+          const col = idx % 6;
+          const jitterX = ((item.seed || idx * 17) % 7) - 3;
+          const jitterY = ((item.seed || idx * 29) % 5) - 2;
+          const cx = Math.min(71, Math.max(21, 24 + col * 8.5 + jitterX));
+          const cy = Math.max(38, 100 - row * 10 + jitterY);
+          const r = 3.2 + ((item.seed || idx) % 3) * 0.65;
+
+          const circle = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'circle'
+          );
+          circle.setAttribute('cx', cx.toFixed(1));
+          circle.setAttribute('cy', cy.toFixed(1));
+          circle.setAttribute('r', r.toFixed(1));
+          circle.setAttribute('fill', item.color || savedSettings.color);
+          circle.setAttribute('opacity', '0.88');
+
+          const titleEl = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'title'
+          );
+          titleEl.textContent = item.text;
+          circle.appendChild(titleEl);
+
+          if (animateLatest && idx === visible.length - 1) {
+            circle.classList.add('glimmer-dot');
+          }
+
+          glimmersLayer.appendChild(circle);
+        });
+
+        // Update count label
+        if (glimmers.length > 0) {
+          toggleListBtn.classList.remove('hidden');
+          glimmerCountText.textContent =
+            glimmers.length === 1
+              ? '1 glimmer inside'
+              : `${glimmers.length} glimmers inside`;
+          listActionLabel.textContent = isListOpen ? 'Hide' : 'View';
+        } else {
+          toggleListBtn.classList.add('hidden');
+          isListOpen = false;
+          glimmersListPanel.classList.add('hidden');
+        }
+      }
+
+      function renderGlimmersList() {
+        glimmersList.innerHTML = '';
+        const reversed = [...glimmers].reverse();
+        reversed.forEach((item) => {
+          const li = document.createElement('li');
+          li.className =
+            'flex items-start justify-between gap-3 py-2 px-3 rounded-xl bg-[#121014] border border-white/5';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-start gap-2.5 min-w-0';
+
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0';
+          dot.style.backgroundColor = item.color || savedSettings.color;
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+
+          const text = document.createElement('p');
+          text.className = 'text-sm text-[#e8e2e6] break-words';
+          text.textContent = item.text;
+
+          const time = document.createElement('span');
+          time.className = 'text-[11px] text-[#807880]';
+          time.textContent = formatTime(item.createdAt, savedSettings.clock);
+
+          textWrap.appendChild(text);
+          textWrap.appendChild(time);
+          left.appendChild(dot);
+          left.appendChild(textWrap);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className =
+            'text-[#6f676f] hover:text-[#d7cfd5] text-sm px-1 flex-shrink-0';
+          delBtn.title = 'Remove glimmer';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => {
+            glimmers = glimmers.filter((g) => g.id !== item.id);
+            persistGlimmers();
+            renderJarGlimmers(false);
+            renderGlimmersList();
+          });
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          glimmersList.appendChild(li);
+        });
+      }
+
+      function toggleSettings(forceState) {
+        isSettingsOpen =
+          typeof forceState === 'boolean' ? forceState : !isSettingsOpen;
+
+        if (isSettingsOpen) {
+          draftSettings = { ...savedSettings };
+          settingTitle.value = draftSettings.title;
+          settingPlaceholder.value = draftSettings.placeholder;
+          renderSwatches();
+          renderOptionPills();
+          mainView.classList.add('hidden');
+          settingsView.classList.remove('hidden');
+          widgetCard.classList.add('settings-open');
+        } else {
+          applyTheme(savedSettings);
+          settingsView.classList.add('hidden');
+          mainView.classList.remove('hidden');
+          widgetCard.classList.remove('settings-open');
+          resetConfirmArmed = false;
+          startFreshBtn.textContent = 'Start fresh';
+          clearTimeout(resetTimer);
+        }
+      }
+
+      function toggleList() {
+        if (glimmers.length === 0) return;
+        isListOpen = !isListOpen;
+        glimmersListPanel.classList.toggle('hidden', !isListOpen);
+        listActionLabel.textContent = isListOpen ? 'Hide' : 'View';
+        if (isListOpen) renderGlimmersList();
+      }
+
+      // Event Listeners
+      settingsToggleBtn.addEventListener('click', () => toggleSettings());
+
+      glimmerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = glimmerInput.value.trim();
+        if (!text) return;
+
+        // Pick a soft tint near the current accent or random from palette
+        const usePalette = Math.random() > 0.45;
+        const dotColor = usePalette
+          ? COLOR_SWATCHES[Math.floor(Math.random() * COLOR_SWATCHES.length)].hex
+          : savedSettings.color;
+
+        glimmers.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          text,
+          color: dotColor,
+          seed: Math.floor(Math.random() * 100),
+          createdAt: new Date().toISOString(),
+        });
+
+        persistGlimmers();
+        glimmerInput.value = '';
+        renderJarGlimmers(true);
+        if (isListOpen) renderGlimmersList();
+      });
+
+      jarContainer.addEventListener('click', toggleList);
+      jarContainer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleList();
+        }
+      });
+      toggleListBtn.addEventListener('click', toggleList);
+      closeListBtn.addEventListener('click', () => {
+        isListOpen = false;
+        glimmersListPanel.classList.add('hidden');
+        listActionLabel.textContent = 'View';
+      });
+
+      settingTitle.addEventListener('input', (e) => {
+        draftSettings.title = e.target.value;
+        headerTitle.textContent = e.target.value || DEFAULT_SETTINGS.title;
+      });
+
+      settingPlaceholder.addEventListener('input', (e) => {
+        draftSettings.placeholder = e.target.value;
+      });
+
+      headingStyleRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.option-pill');
+        if (!btn) return;
+        draftSettings.headingStyle = btn.dataset.style;
+        renderOptionPills();
+        applyTheme(draftSettings);
+      });
+
+      clockRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.option-pill');
+        if (!btn) return;
+        draftSettings.clock = btn.dataset.clock;
+        renderOptionPills();
+      });
+
+      saveSettingsBtn.addEventListener('click', () => {
+        savedSettings = {
+          ...draftSettings,
+          title: draftSettings.title.trim() || DEFAULT_SETTINGS.title,
+          placeholder:
+            draftSettings.placeholder.trim() || DEFAULT_SETTINGS.placeholder,
+        };
+        persistSettings();
+        applyTheme(savedSettings);
+        if (isListOpen) renderGlimmersList();
+        toggleSettings(false);
+        showToast('Changes saved.');
+      });
+
+      cancelSettingsBtn.addEventListener('click', () => {
+        toggleSettings(false);
+      });
+
+      startFreshBtn.addEventListener('click', () => {
+        if (!resetConfirmArmed) {
+          resetConfirmArmed = true;
+          startFreshBtn.textContent = 'Click again to clear all';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            resetConfirmArmed = false;
+            startFreshBtn.textContent = 'Start fresh';
+          }, 3500);
+          return;
+        }
+
+        // Reset everything
+        savedSettings = { ...DEFAULT_SETTINGS };
+        draftSettings = { ...DEFAULT_SETTINGS };
+        glimmers = [];
+        persistSettings();
+        persistGlimmers();
+        applyTheme(savedSettings);
+        renderJarGlimmers(false);
+        renderGlimmersList();
+        toggleSettings(false);
+        showToast('Jar cleared & reset to defaults.');
+      });
+
+      // Initialize
+      applyTheme(savedSettings);
+      renderJarGlimmers(false);
+    })();
+  </script>
+</body>
+</html>
