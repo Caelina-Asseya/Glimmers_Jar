@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #191919;
+      --card: #1f1a22;
+      --card-border: #332735;
+      --text: #f3edf5;
+      --muted: #a695ab;
+      --accent: #e8a8bd;
+      --accent-soft: rgba(232, 168, 189, 0.16);
+      --accent-deep: #9c5d75;
+      --in-color: #d9a7c7;
+      --out-color: #6b485b;
+      --font-heading: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-icon {
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+    }
+
+    .widget-title {
+      font-family: var(--font-heading);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Top summary with jar */
+    .summary {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .jar-wrap {
+      width: 68px;
+      height: 82px;
+      flex-shrink: 0;
+    }
+
+    .balance-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .balance-main {
+      font-family: var(--font-heading);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 2.05rem;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .balance-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Split bar */
+    .split-wrap {
+      margin-bottom: 16px;
+    }
+
+    .split-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .split-labels span strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .split-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: #2b222e;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .split-in {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .split-out {
+      height: 100%;
+      background: var(--out-color);
+      transition: width 0.35s ease;
+    }
+
+    /* Input form */
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 6px;
+      border-radius: 99px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .input {
+      background: #17131a;
+      border: 1px solid var(--card-border);
+      border-radius: 99px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input::placeholder { color: #6e5f73; }
+    .input:focus { border-color: var(--accent); }
+
+    .input-amount { width: 88px; flex-shrink: 0; }
+    .input-note { flex: 1; min-width: 0; }
+
+    .add-btn {
+      background: var(--accent-deep);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 0 18px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .add-btn:hover { opacity: 0.9; }
+    .add-btn:active { transform: scale(0.97); }
+
+    /* Recent list */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tx-list::-webkit-scrollbar { width: 4px; }
+    .tx-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 99px; }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      gap: 8px;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tx-amt {
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .tx-amt.in { color: var(--accent); }
+    .tx-amt.out { color: var(--text); }
+
+    .tx-note {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      color: #7d6d82;
+      font-size: 0.74rem;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: #7d6d82;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .del-btn:hover { color: var(--accent); }
+
+    .empty-msg {
+      text-align: center;
+      color: #6e5f73;
+      font-size: 0.8rem;
+      padding: 10px 0;
+    }
+
+    /* Customize panel */
+    .settings {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings.open { display: flex; }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .setting-row input, .setting-row select {
+      background: #17131a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      color: var(--text);
+      font-size: 0.78rem;
+      width: 155px;
+      outline: none;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .swatch.active { border-color: #fff; }
+
+    .reset-btn {
+      margin-top: 4px;
+      background: transparent;
+      border: 1px dashed var(--card-border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header">
+      <div class="title-wrap">
+        <span class="title-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <path d="M3 6h18"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </span>
+        <span class="widget-title" id="displayTitle">Little wallet</span>
+      </div>
+      <button class="icon-btn" id="toggleSettings">Customize</button>
+    </div>
+
+    <div class="summary">
+      <div class="jar-wrap">
+        <svg viewBox="0 0 68 82" width="68" height="82">
+          <defs>
+            <clipPath id="jarClip">
+              <rect x="8" y="18" width="52" height="58" rx="14" ry="14" />
+            </clipPath>
+          </defs>
+          <!-- Lid -->
+          <rect x="19" y="6" width="30" height="8" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+          <!-- Jar Fill -->
+          <g clip-path="url(#jarClip)">
+            <rect id="jarFill" x="8" y="24" width="52" height="54" fill="var(--accent)" fill-opacity="0.28" />
+          </g>
+          <!-- Jar Outline -->
+          <rect x="8" y="16" width="52" height="60" rx="14" ry="14" fill="none" stroke="var(--accent)" stroke-width="2.4" />
+          <!-- Shine -->
+          <line x1="17" y1="30" x2="17" y2="54" stroke="#f5dde6" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+        </svg>
+      </div>
+      <div class="balance-info">
+        <div class="balance-main" id="balanceMain">$150 left</div>
+        <div class="balance-sub" id="balanceSub">of $150 this week</div>
+      </div>
+    </div>
+
+    <div class="split-wrap">
+      <div class="split-labels">
+        <span>In: <strong id="totalIn">$0</strong></span>
+        <span>Out: <strong id="totalOut">$0</strong></span>
+      </div>
+      <div class="split-bar">
+        <div class="split-in" id="barIn" style="width: 50%"></div>
+        <div class="split-out" id="barOut" style="width: 50%"></div>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button class="mode-btn active" id="modeOut" type="button">− Expense</button>
+      <button class="mode-btn" id="modeIn" type="button">+ Income</button>
+    </div>
+
+    <form class="form-row" id="txForm">
+      <input type="number" step="0.01" min="0.01" class="input input-amount" id="amountInput" placeholder="Amount" required />
+      <input type="text" class="input input-note" id="noteInput" placeholder="On what? (optional)" />
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <div class="tx-list" id="txList"></div>
+
+    <div class="settings" id="settingsPanel">
+      <div class="setting-row">
+        <span>Title</span>
+        <input type="text" id="setTitle" value="Little wallet" />
+      </div>
+      <div class="setting-row">
+        <span>Starting budget ($)</span>
+        <input type="number" id="setBudget" min="0" step="1" value="150" />
+      </div>
+      <div class="setting-row">
+        <span>Period label</span>
+        <input type="text" id="setPeriod" value="this week" />
+      </div>
+      <div class="setting-row">
+        <span>Heading font</span>
+        <select id="setFont">
+          <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+          <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+          <option value="'DM Sans', sans-serif">DM Sans</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Accent color</span>
+        <div class="swatches" id="swatches">
+          <div class="swatch active" data-accent="#e8a8bd" data-deep="#9c5d75" style="background:#e8a8bd"></div>
+          <div class="swatch" data-accent="#d4a5e8" data-deep="#7b5291" style="background:#d4a5e8"></div>
+          <div class="swatch" data-accent="#f2b8a2" data-deep="#a66853" style="background:#f2b8a2"></div>
+          <div class="swatch" data-accent="#c7b8ea" data-deep="#6f5fa1" style="background:#c7b8ea"></div>
+          <div class="swatch" data-accent="#e09f9f" data-deep="#8f4e4e" style="background:#e09f9f"></div>
+        </div>
+      </div>
+      <button class="reset-btn" id="resetBtn" type="button">Start fresh (clear entries)</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'little_wallet_dark_v1';
+    const defaultState = {
+      title: 'Little wallet',
+      budget: 150,
+      period: 'this week',
+      font: "'Cormorant Garamond', Georgia, serif",
+      accent: '#e8a8bd',
+      accentDeep: '#9c5d75',
+      transactions: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { ...defaultState };
+    let mode = 'out';
+
+    const el = (id) => document.getElementById(id);
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function fmt(n) {
+      return '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty('--accent', state.accent);
+      document.documentElement.style.setProperty('--accent-deep', state.accentDeep);
+      document.documentElement.style.setProperty('--accent-soft', state.accent + '29');
+      document.documentElement.style.setProperty('--font-heading', state.font);
+      el('displayTitle').textContent = state.title || 'Little wallet';
+      el('setTitle').value = state.title;
+      el('setBudget').value = state.budget;
+      el('setPeriod').value = state.period;
+      el('setFont').value = state.font;
+    }
+
+    function render() {
+      applyTheme();
+
+      const totalIn = state.transactions.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
+      const totalOut = state.transactions.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
+      const left = state.budget + totalIn - totalOut;
+
+      el('balanceMain').textContent = `${fmt(left)} left`;
+      el('balanceSub').textContent = `of ${fmt(state.budget + totalIn)} ${state.period}`;
+      el('totalIn').textContent = fmt(totalIn);
+      el('totalOut').textContent = fmt(totalOut);
+
+      // Split bar
+      const sum = totalIn + totalOut;
+      if (sum === 0) {
+        el('barIn').style.width = '0%';
+        el('barOut').style.width = '0%';
+      } else {
+        el('barIn').style.width = ((totalIn / sum) * 100) + '%';
+        el('barOut').style.width = ((totalOut / sum) * 100) + '%';
+      }
+
+      // Jar fill level (max height = 60, y from 16 to 76)
+      const cap = Math.max(state.budget + totalIn, 1);
+      const pct = Math.max(0, Math.min(1, left / cap));
+      const fillH = pct * 60;
+      el('jarFill').setAttribute('y', 76 - fillH);
+      el('jarFill').setAttribute('height', fillH);
+
+      // List
+      const list = el('txList');
+      list.innerHTML = '';
+      if (!state.transactions.length) {
+        list.innerHTML = '<div class="empty-msg">No entries yet — log your first one above.</div>';
+        return;
+      }
+
+      state.transactions.slice().reverse().forEach((tx, revIdx) => {
+        const idx = state.transactions.length - 1 - revIdx;
+        const row = document.createElement('div');
+        row.className = 'tx-item';
+        row.innerHTML = `
+          <div class="tx-left">
+            <span class="tx-amt ${tx.type}">${tx.type === 'in' ? '+' : '−'}${fmt(tx.amount)}</span>
+            <span class="tx-note">${tx.note || (tx.type === 'in' ? 'Income' : 'Expense')}</span>
+          </div>
+          <div class="tx-right">
+            <span>${tx.date}</span>
+            <button class="del-btn" data-idx="${idx}" title="Remove">×</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.transactions.splice(Number(btn.dataset.idx), 1);
+          save();
+          render();
+        });
+      });
+    }
+
+    el('modeOut').addEventListener('click', () => {
+      mode = 'out';
+      el('modeOut').classList.add('active');
+      el('modeIn').classList.remove('active');
+      el('noteInput').placeholder = 'On what? (optional)';
+    });
+
+    el('modeIn').addEventListener('click', () => {
+      mode = 'in';
+      el('modeIn').classList.add('active');
+      el('modeOut').classList.remove('active');
+      el('noteInput').placeholder = 'From where? (optional)';
+    });
+
+    el('txForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = parseFloat(el('amountInput').value);
+      if (!amount || amount <= 0) return;
+      const note = el('noteInput').value.trim();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      state.transactions.push({ amount, note, type: mode, date: dateStr });
+      el('amountInput').value = '';
+      el('noteInput').value = '';
+      save();
+      render();
+    });
+
+    el('toggleSettings').addEventListener('click', () => {
+      el('settingsPanel').classList.toggle('open');
+    });
+
+    el('setTitle').addEventListener('input', (e) => {
+      state.title = e.target.value;
+      save();
+      applyTheme();
+    });
+
+    el('setBudget').addEventListener('input', (e) => {
+      state.budget = parseFloat(e.target.value) || 0;
+      save();
+      render();
+    });
+
+    el('setPeriod').addEventListener('input', (e) => {
+      state.period = e.target.value;
+      save();
+      render();
+    });
+
+    el('setFont').addEventListener('change', (e) => {
+      state.font = e.target.value;
+      save();
+      applyTheme();
+    });
+
+    document.querySelectorAll('.swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        state.accent = sw.dataset.accent;
+        state.accentDeep = sw.dataset.deep;
+        save();
+        applyTheme();
+      });
+    });
+
+    el('resetBtn').addEventListener('click', () => {
+      if (confirm('Clear all logged entries?')) {
+        state.transactions = [];
+        save();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
