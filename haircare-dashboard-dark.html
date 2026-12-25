@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natural Haircare Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #191919;
+      --card: #1f1a22;
+      --surface: #17131a;
+      --border: #332735;
+      --text: #f3edf5;
+      --muted: #a695ab;
+      --accent: #e8a8bd;
+      --accent-soft: rgba(232, 168, 189, 0.14);
+      --accent-deep: #9c5d75;
+      --warn: #e6b89c;
+      --bad: #c96f7b;
+      --ok: #b7d7c2;
+      --font-head: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-family: var(--font-head);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.55rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active, .tab:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Info Chart */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-head);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .stat-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .meter-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+    }
+
+    .bar-bg {
+      height: 7px;
+      background: #2b222e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill.avoid {
+      border-color: rgba(201, 111, 123, 0.45);
+      color: #f0a7b1;
+      background: rgba(201, 111, 123, 0.1);
+    }
+
+    /* Wash Day Order */
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step.done {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #191919;
+      flex-shrink: 0;
+    }
+
+    .step.done .check {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .step-text { flex: 1; }
+    .step-name { font-size: 0.84rem; font-weight: 500; }
+    .step.done .step-name { text-decoration: line-through; color: var(--muted); }
+    .step-tip { font-size: 0.72rem; color: var(--muted); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Shelf */
+    .shelf-controls {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input, .select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent-deep);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .shelf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .shelf-name { font-size: 0.82rem; font-weight: 500; line-height: 1.25; }
+    .shelf-role { font-size: 0.7rem; color: var(--muted); }
+
+    .shelf-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .status-tag {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-weight: 500;
+    }
+
+    .status-Active { background: rgba(183, 215, 194, 0.14); color: var(--ok); border-color: rgba(183, 215, 194, 0.3); }
+    .status-Batching { background: var(--accent-soft); color: var(--accent); border-color: rgba(232, 168, 189, 0.3); }
+    .status-Low { background: rgba(230, 184, 156, 0.15); color: var(--warn); border-color: rgba(230, 184, 156, 0.35); }
+    .status-Empty { background: rgba(201, 111, 123, 0.14); color: #f0a7b1; border-color: rgba(201, 111, 123, 0.35); }
+
+    .del-x {
+      background: none;
+      border: none;
+      color: #6e5f73;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .del-x:hover { color: var(--accent); }
+
+    /* Calendar */
+    .cal-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .cal-layout { grid-template-columns: 1fr; }
+    }
+
+    .cal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 0.7rem;
+    }
+
+    .cal-dow { color: var(--muted); padding-bottom: 3px; font-weight: 500; }
+
+    .cal-day {
+      padding: 6px 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .cal-day.empty { background: transparent; }
+    .cal-day.in-style { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .cal-day.today { outline: 1.5px solid var(--accent); }
+    .cal-day.takedown { background: var(--accent-deep); color: #fff; font-weight: 600; }
+
+    .style-form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .countdown {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(232, 168, 189, 0.25);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .countdown strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="title">Natural Haircare Studio</div>
+      <div class="tabs">
+        <button class="tab active" data-tab="info">Hair Info</button>
+        <button class="tab" data-tab="wash">Wash Day</button>
+        <button class="tab" data-tab="shelf">Shelf</button>
+        <button class="tab" data-tab="cal">Style Calendar</button>
+      </div>
+    </div>
+
+    <!-- 1. INFO CHART -->
+    <div class="panel active" id="panel-info">
+      <div class="info-grid">
+        <div class="stat-card">
+          <div class="stat-label">Porosity</div>
+          <div class="stat-value">Low Porosity</div>
+          <div class="stat-note">Cuticles sit tight — use warm water, steam/heat caps & damp layering so moisture absorbs.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Texture & Pattern</div>
+          <div class="stat-value">Coily / Natural</div>
+          <div class="stat-note">Thrives with gentle finger-detangling, sectioning, and protective styles.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Top Goal</div>
+          <div class="stat-value">Length & Health</div>
+          <div class="stat-note">Retain moisture, protect ends overnight, and stay consistent with scalp oiling.</div>
+        </div>
+      </div>
+
+      <div class="meter-box">
+        <div class="meter-row">
+          <span>Hydration Focus</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:92%"></div></div>
+          <span>High</span>
+        </div>
+        <div class="meter-row">
+          <span>Heat / Steam Aid</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:78%"></div></div>
+          <span>Helpful</span>
+        </div>
+        <div class="meter-row">
+          <span>Heavy Buildup Risk</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:70%"></div></div>
+          <span>Clarify</span>
+        </div>
+      </div>
+
+      <div class="pill-row">
+        <span class="pill">DIY Fenugreek (strained)</span>
+        <span class="pill">Rosemary Oil</span>
+        <span class="pill">Castor Oil</span>
+        <span class="pill">Wild Growth Oil</span>
+        <span class="pill">Blue Magic (light seal)</span>
+        <span class="pill">Semi-Jumbo Twists</span>
+        <span class="pill avoid">No Chemical Relaxers</span>
+        <span class="pill avoid">No Formaldehyde Keratin</span>
+      </div>
+    </div>
+
+    <!-- 2. WASH DAY ORDER -->
+    <div class="panel" id="panel-wash">
+      <div class="progress-head">
+        <span id="washProgressText">0 of 6 steps completed</span>
+        <button class="btn-ghost" id="resetWashBtn">Reset Wash Day</button>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="washBar" style="width:0%"></div></div>
+      <div class="steps" id="washSteps"></div>
+    </div>
+
+    <!-- 3. HAIRCARE SHELF -->
+    <div class="panel" id="panel-shelf">
+      <form class="shelf-controls" id="addShelfForm">
+        <input class="input" id="shelfName" placeholder="Add product or oil..." style="flex:1; min-width:140px;" required />
+        <select class="select" id="shelfRole">
+          <option value="DIY Infusion">DIY Infusion</option>
+          <option value="Scalp Oil">Scalp Oil</option>
+          <option value="Sealant">Sealant</option>
+          <option value="Cleanse">Cleanse</option>
+          <option value="Deep Condition">Deep Condition</option>
+          <option value="Leave-In">Leave-In</option>
+          <option value="Protection">Protection</option>
+        </select>
+        <button class="btn-primary" type="submit">+ Add</button>
+      </form>
+      <div class="shelf-grid" id="shelfGrid"></div>
+    </div>
+
+    <!-- 4. PROTECTIVE STYLE CALENDAR -->
+    <div class="panel" id="panel-cal">
+      <div class="cal-layout">
+        <div class="cal-box">
+          <div class="style-form">
+            <div>
+              <label class="field-label">Current Protective Style</label>
+              <select class="select" id="styleType" style="width:100%;">
+                <option value="Semi-Jumbo Twists">Semi-Jumbo Twists</option>
+                <option value="Braids">Braids</option>
+                <option value="Mini Twists">Mini Twists</option>
+                <option value="Natural / Out">Natural / Out</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Install Date</label>
+              <input type="date" class="input" id="installDate" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label">Target Duration (weeks)</label>
+              <input type="number" class="input" id="styleWeeks" min="1" max="12" value="4" style="width:100%;" />
+            </div>
+            <div class="countdown" id="styleSummary"></div>
+          </div>
+        </div>
+
+        <div class="cal-box">
+          <div class="cal-head">
+            <button class="btn-ghost" id="prevMonth" type="button">‹</button>
+            <span id="calMonthLabel">Month Year</span>
+            <button class="btn-ghost" id="nextMonth" type="button">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'haircare_dashboard_dark_v1';
+    const today = new Date();
+    const toISO = (d) => d.toISOString().slice(0, 10);
+
+    const defaultSteps = [
+      { name: 'Pre-Poo & Detangle', tip: 'Lightly mist sections, finger-detangle before water.', done: false },
+      { name: 'Cleanse / Clarify', tip: 'Warm water helps low-porosity cuticles lift slightly.', done: false },
+      { name: 'Deep Condition + Heat', tip: 'Use a cap/steam for 15–30 min so moisture penetrates.', done: false },
+      { name: 'Rinse & Section', tip: 'Cool-to-lukewarm rinse to seal, split into 4–6 sections.', done: false },
+      { name: 'Leave-In on Damp Hair', tip: 'Layer lightweight hydration before heavy oils.', done: false },
+      { name: 'Seal Ends & Scalp Oil', tip: 'Lightly seal with castor/Blue Magic; fenugreek oil on scalp.', done: false }
+    ];
+
+    const defaultShelf = [
+      { name: 'DIY Fenugreek Seed Oil (Strained)', role: 'DIY Infusion', status: 'Active' },
+      { name: 'Rosemary Oil', role: 'Scalp Oil', status: 'Active' },
+      { name: 'Castor Oil', role: 'Sealant', status: 'Active' },
+      { name: 'Wild Growth Hair Oil', role: 'Scalp Oil', status: 'Active' },
+      { name: 'Blue Magic', role: 'Sealant', status: 'Active' },
+      { name: 'Clarifying Shampoo', role: 'Cleanse', status: 'Active' },
+      { name: 'Moisture Deep Conditioner', role: 'Deep Condition', status: 'Active' },
+      { name: 'Satin Bonnet / Scarf', role: 'Protection', status: 'Active' }
+    ];
+
+    const defaultState = {
+      steps: defaultSteps,
+      shelf: defaultShelf,
+      style: {
+        name: 'Semi-Jumbo Twists',
+        installDate: toISO(today),
+        weeks: 4
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState;
+    if (!state.steps) state.steps = defaultSteps;
+    if (!state.shelf) state.shelf = defaultShelf;
+    if (!state.style) state.style = defaultState.style;
+
+    let viewDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    const statuses = ['Active', 'Batching', 'Low', 'Empty'];
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const el = (id) => document.getElementById(id);
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        el('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Wash Day
+    function renderWash() {
+      const wrap = el('washSteps');
+      wrap.innerHTML = '';
+      const doneCount = state.steps.filter(s => s.done).length;
+      const pct = Math.round((doneCount / state.steps.length) * 100);
+      el('washProgressText').textContent = `${doneCount} of ${state.steps.length} steps completed (${pct}%)`;
+      el('washBar').style.width = pct + '%';
+
+      state.steps.forEach((s, idx) => {
+        const div = document.createElement('div');
+        div.className = 'step' + (s.done ? ' done' : '');
+        div.innerHTML = `
+          <div class="check">${s.done ? '✓' : ''}</div>
+          <div class="step-text">
+            <div class="step-name">${idx + 1}. ${s.name}</div>
+            <div class="step-tip">${s.tip}</div>
+          </div>
+        `;
+        div.addEventListener('click', () => {
+          state.steps[idx].done = !state.steps[idx].done;
+          save(); renderWash();
+        });
+        wrap.appendChild(div);
+      });
+    }
+
+    el('resetWashBtn').addEventListener('click', () => {
+      state.steps.forEach(s => s.done = false);
+      save(); renderWash();
+    });
+
+    // Shelf
+    function renderShelf() {
+      const grid = el('shelfGrid');
+      grid.innerHTML = '';
+      state.shelf.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'shelf-card';
+        card.innerHTML = `
+          <div class="shelf-name">${item.name}</div>
+          <div class="shelf-role">${item.role}</div>
+          <div class="shelf-foot">
+            <span class="status-tag status-${item.status}" title="Tap to cycle status">${item.status}</span>
+            <button class="del-x" title="Remove">×</button>
+          </div>
+        `;
+        card.querySelector('.status-tag').addEventListener('click', () => {
+          const next = (statuses.indexOf(item.status) + 1) % statuses.length;
+          state.shelf[idx].status = statuses[next];
+          save(); renderShelf();
+        });
+        card.querySelector('.del-x').addEventListener('click', () => {
+          state.shelf.splice(idx, 1);
+          save(); renderShelf();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    el('addShelfForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = el('shelfName').value.trim();
+      if (!name) return;
+      state.shelf.push({ name, role: el('shelfRole').value, status: 'Active' });
+      el('shelfName').value = '';
+      save(); renderShelf();
+    });
+
+    // Protective Style Calendar
+    function renderCal() {
+      el('styleType').value = state.style.name;
+      el('installDate').value = state.style.installDate;
+      el('styleWeeks').value = state.style.weeks;
+
+      const start = new Date(state.style.installDate + 'T00:00:00');
+      const takedown = new Date(start);
+      takedown.setDate(start.getDate() + (state.style.weeks * 7));
+
+      const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const diffDays = Math.ceil((takedown - todayMid) / (1000 * 60 * 60 * 24));
+      const tdStr = takedown.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+      el('styleSummary').innerHTML = `
+        <strong>${state.style.name}</strong><br>
+        Target takedown: <strong>${tdStr}</strong><br>
+        ${diffDays > 0 ? `${diffDays} day${diffDays === 1 ? '' : 's'} remaining` : (diffDays === 0 ? 'Takedown day is today!' : `Past target by ${Math.abs(diffDays)} day${Math.abs(diffDays) === 1 ? '' : 's'}`)}
+      `;
+
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth();
+      el('calMonthLabel').textContent = viewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+      const grid = el('calGrid');
+      grid.innerHTML = '';
+      ['S','M','T','W','T','F','S'].forEach(d => {
+        const dow = document.createElement('div');
+        dow.className = 'cal-dow';
+        dow.textContent = d;
+        grid.appendChild(dow);
+      });
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day empty';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(y, m, day);
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        cell.textContent = day;
+        if (dObj.getTime() === todayMid.getTime()) cell.classList.add('today');
+        if (dObj >= start && dObj < takedown) cell.classList.add('in-style');
+        if (dObj.getTime() === takedown.getTime()) cell.classList.add('takedown');
+        grid.appendChild(cell);
+      }
+    }
+
+    el('styleType').addEventListener('change', (e) => { state.style.name = e.target.value; save(); renderCal(); });
+    el('installDate').addEventListener('change', (e) => { state.style.installDate = e.target.value; save(); renderCal(); });
+    el('styleWeeks').addEventListener('input', (e) => { state.style.weeks = Math.max(1, parseInt(e.target.value, 10) || 1); save(); renderCal(); });
+    el('prevMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() - 1); renderCal(); });
+    el('nextMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() + 1); renderCal(); });
+
+    renderWash();
+    renderShelf();
+    renderCal();
+  </script>
+</body>
+</html>
